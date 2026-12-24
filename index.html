@@ -33,6 +33,7 @@ main{min-height:100%;display:flex;flex-direction:column}
 #panel{width:100%;max-width:560px;margin:0 auto;padding:8px 16px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px;min-height:290px;align-content:start}
 h1{font:700 clamp(29px,7.8vw,38px)/1.05 "Mountains of Christmas",Grandstander,cursive;margin:0;text-wrap:balance;text-align:center}
 h1.big{font-size:clamp(40px,11vw,58px);line-height:.95;margin-bottom:6px;color:var(--gold)}
+.mc{font:700 clamp(32px,8.6vw,44px)/1.1 "Mountains of Christmas",Grandstander,cursive;text-align:center;margin-top:4px}
 .wish{font-size:18px;text-align:center;text-wrap:balance}
 #edge{height:30px;margin-top:-1px;flex:none}
 #lights{position:absolute;z-index:1;top:0;left:0;width:100%!important;height:44px!important}
@@ -278,18 +279,9 @@ const SND={
  chase:()=>{for(let i=0;i<16;i++)note(110+i*9,.4+i*.14,.13,'square',.07);note(180,0,.4,'sawtooth',.1,90)},
  dance:()=>tune([523,659,784,1047,784,1047,1175,1047,784,659,784,1047],.14),
  fire:()=>{for(let i=0;i<6;i++){note(300,i*.4,.3,'sine',.07,1500);note(120,.3+i*.4,.4,'square',.07,40)}tune([523,659,784,1047,0,1047,1047],.18)},
- // Santa's laugh, made from code: a deep buzz shaped by the mouth sounds of "o", with a puff of air for each "h"
- laugh:()=>{[784,988,1175,1568].forEach((f,i)=>note(f,i*.08,.6,'triangle',.07));
-  [[.45,.36,128],[.9,.36,122],[1.35,.42,116],[1.95,.15,132],[2.14,.15,128],[2.33,.15,122],[2.52,.15,116],[2.71,.42,108]].forEach(([t,d,f])=>{
-   const n=ac.currentTime+t,e=ac.createGain(),src=[ac.createOscillator(),ac.createOscillator()];
-   e.gain.setValueAtTime(.001,n);e.gain.linearRampToValueAtTime(1,n+.035);e.gain.setValueAtTime(1,n+d*.45);e.gain.exponentialRampToValueAtTime(.001,n+d);
-   [[430,5,1.5],[800,7,1],[2450,9,.16]].forEach(([w,Q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.setValueAtTime(w*1.1,n);b.frequency.linearRampToValueAtTime(w*.92,n+d);b.Q.value=Q;g.gain.value=v;src.forEach(o=>o.connect(b));b.connect(g).connect(e)});
-   src.forEach((o,k)=>{o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,n);o.frequency.exponentialRampToValueAtTime(f*.8,n+d);o.detune.value=k*14;o.start(n);o.stop(n+d)});
-   const h=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();h.buffer=noise;b.type='bandpass';b.frequency.value=900;b.Q.value=.8;g.gain.setValueAtTime(.001,n-.07);g.gain.linearRampToValueAtTime(.16,n-.02);g.gain.exponentialRampToValueAtTime(.001,n+.05);h.connect(b).connect(g).connect(sfx);h.start(n-.07);
-   const v=ac.createGain();v.gain.value=.52;e.connect(v).connect(sfx)})},
- fortune:()=>{[330,415,494,622,494,415].forEach((f,i)=>note(f,i*.38,.7,'sine',.1))}};
+ fortune:()=>{[330,415,494,622,494,415].forEach((f,i)=>note(f,i*.38,.7,'sine',.1));[784,988,1175,1568].forEach((f,i)=>note(f,2.5+i*.1,.9))}};
 const play=n=>{if(!ac||!SND[n])return;try{sfx?.disconnect();sfx=ac.createGain();sfx.gain.value=2;sfx.connect(out);SND[n]();
- const t=ac.currentTime,g=mus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(n=='laugh'?.25:.6,t,.08);g.setTargetAtTime(1.5,t+3.3,.5)}catch{}};
+ const t=ac.currentTime,g=mus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.6,t,.08);g.setTargetAtTime(1.5,t+3.3,.5)}catch{}};
 $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);if(out)out.gain.value=muted?0:1};
 
 const act=(a,s,d,say='',by='santa')=>{st.classList.remove('laugh');st.dataset.act='';void st.offsetWidth;st.dataset.act=a;$('santa').dataset.face=s;$('deer').dataset.face=d;$('say').textContent=say;$('say').style.setProperty('--tail',by=='deer'?'66%':'22%')};
@@ -317,8 +309,8 @@ function fortune(){
  act('fortune','wide','wide','I see… I see…');play('fortune');$('say').style.setProperty('--tail','44%');
  P.innerHTML='<h1>The fortune teller is looking into your 2027…</h1>';
  setTimeout(()=>{
-  $('santa').dataset.face=$('deer').dataset.face='happy';$('say').textContent='HO HO HO, Mr. Dealer!';$('say').style.setProperty('--tail','18%');st.classList.add('laugh');play('laugh');
-  P.innerHTML=`<h1 class="big" style="font-size:clamp(33px,9vw,46px)">The fortune teller sees it: work with Noor in 2027 and you will get more profit!</h1><button class="txt" id="again">Play again</button>`;
+  $('santa').dataset.face=$('deer').dataset.face='happy';$('say').textContent='HO HO HO, Mr. Dealer!';$('say').style.setProperty('--tail','18%');st.classList.add('laugh');
+  P.innerHTML=`<h1 class="big" style="font-size:clamp(33px,9vw,46px)">The fortune teller sees it: work with Noor in 2027 and you will get more profit!</h1><p class="mc">Merry Christmas! 🎄</p><button class="txt" id="again">Play again</button>`;
   $('again').onclick=start;
  },2600);
 }
