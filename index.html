@@ -86,6 +86,12 @@ button.txt{font:700 16px Grandstander,"Trebuchet MS",sans-serif;background:none;
 [data-act=snore] .S{animation:shove 1.3s .9s ease-in-out infinite alternate}@keyframes shove{from{transform:rotate(-7deg)}to{transform:rotate(-3deg)}}
 .bub{animation:bub 1.3s ease-in-out infinite alternate}@keyframes bub{from{transform:scale(.25)}to{transform:scale(1.25)}}
 .z{opacity:0;animation:z 2.4s infinite}@keyframes z{0%{opacity:0;transform:translate(0,20px) scale(.5)}30%{opacity:1}to{opacity:0;transform:translate(40px,-80px) scale(1.5)}}
+/* belly laugh at the end */
+#stage.laugh .posS{transform:translate(78px,330px) scale(1.12);transition:transform .3s}
+.laugh .S{animation:haha .15s ease-in-out 24 alternate}@keyframes haha{from{transform:rotate(-5deg) scale(1.05,.95)}to{transform:rotate(-9deg) translateY(-9px) scale(.98,1.04)}}
+.laugh .S .aL{transform:rotate(-38deg)}.laugh .S .aR{transform:rotate(38deg)}
+.laugh .D{animation:haha .17s 22 alternate}
+#stage.laugh .p-laugh{display:inline}.ho{opacity:0;animation:ho 1.1s 4}@keyframes ho{0%{opacity:0;transform:scale(.4)}25%{opacity:1}to{opacity:0;transform:translate(-14px,-90px) scale(1.4)}}
 /* whisper: the reindeer cheats while Santa looks away */
 [data-act=whisper] .posS{transform:translate(84px,316px)}[data-act=whisper] .posD{transform:translate(256px,352px) scale(1.28)}
 [data-act=whisper] .S{animation:away .5s forwards}@keyframes away{to{transform:scale(-1,1) rotate(4deg)}}
@@ -200,6 +206,7 @@ button.txt{font:700 16px Grandstander,"Trebuchet MS",sans-serif;background:none;
 
 <g class="prop p-faint" fill="#ffd45e" id="stars"></g>
 <g class="prop p-snore" font-size="30" font-weight="800" fill="#fff" id="zz"></g>
+<g class="prop p-laugh" font-size="30" font-weight="800" fill="#ffcb4d" stroke="#101d4a" stroke-width="5" paint-order="stroke" id="hos"></g>
 <g class="prop p-whisper" font-size="26" font-weight="800" fill="#ffcb4d" id="notes"></g>
 <g class="prop p-dance" id="conf"></g>
 </svg></div>
@@ -226,6 +233,7 @@ $('sky').innerHTML=many(70,i=>`<circle cx="${-500+i*197%1400}" cy="${-330+i*71%5
 $('snow').innerHTML=many(26,i=>`<g transform="translate(${-300+i*37%1000} ${i*53%200})"><circle class="fl" r="${2+i%3}" style="animation-delay:${-i*1.7}s"/></g>`);
 $('stars').innerHTML=many(3,i=>`<g transform="translate(48 210)"><path class="orbit" style="animation-delay:${-i*.37}s" d="M0-10L3-3 10-3 4 2 6 9 0 5-6 9-4 2-10-3-3-3Z"/></g>`);
 $('zz').innerHTML=many(3,i=>`<g transform="translate(${222+i*8} 128)"><text class="z" style="animation-delay:${i*.8}s">Z</text></g>`);
+$('hos').innerHTML=many(3,i=>`<g transform="translate(${[22,100,56][i]} ${[120,110,95][i]})"><text class="ho" text-anchor="middle" style="animation-delay:${i*.36}s">HO</text></g>`);
 $('notes').innerHTML=many(3,i=>`<g transform="translate(${38+i*9} 140) scale(-1 1)"><g class="z" style="animation-delay:${i*.8}s"><path d="M0 0V-20L-12-16V4" fill="none" stroke="#ffcb4d" stroke-width="3"/><circle cx="-4" r="5"/><circle cx="-16" cy="4" r="5"/></g></g>`);
 const C=['#d3202f','#ffd45e','#fff','#1f8a86','#ff8fa3'];
 $('conf').innerHTML=many(44,i=>`<g transform="translate(${-60+i*83%520} 0)"><rect class="cf" width="${6+i%4}" height="12" fill="${C[i%5]}" style="animation-delay:${-(i*.31%2.4)}s"/></g>`);
@@ -270,12 +278,21 @@ const SND={
  chase:()=>{for(let i=0;i<16;i++)note(110+i*9,.4+i*.14,.13,'square',.07);note(180,0,.4,'sawtooth',.1,90)},
  dance:()=>tune([523,659,784,1047,784,1047,1175,1047,784,659,784,1047],.14),
  fire:()=>{for(let i=0;i<6;i++){note(300,i*.4,.3,'sine',.07,1500);note(120,.3+i*.4,.4,'square',.07,40)}tune([523,659,784,1047,0,1047,1047],.18)},
- fortune:()=>{[330,415,494,622,494,415].forEach((f,i)=>note(f,i*.38,.7,'sine',.1));[784,988,1175,1568].forEach((f,i)=>note(f,2.5+i*.1,.9))}};
+ // Santa's laugh, made from code: a deep buzz shaped by the mouth sounds of "o", with a puff of air for each "h"
+ laugh:()=>{[784,988,1175,1568].forEach((f,i)=>note(f,i*.08,.6,'triangle',.07));
+  [[.45,.36,128],[.9,.36,122],[1.35,.42,116],[1.95,.15,132],[2.14,.15,128],[2.33,.15,122],[2.52,.15,116],[2.71,.42,108]].forEach(([t,d,f])=>{
+   const n=ac.currentTime+t,e=ac.createGain(),src=[ac.createOscillator(),ac.createOscillator()];
+   e.gain.setValueAtTime(.001,n);e.gain.linearRampToValueAtTime(1,n+.035);e.gain.setValueAtTime(1,n+d*.45);e.gain.exponentialRampToValueAtTime(.001,n+d);
+   [[430,5,1.5],[800,7,1],[2450,9,.16]].forEach(([w,Q,v])=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.setValueAtTime(w*1.1,n);b.frequency.linearRampToValueAtTime(w*.92,n+d);b.Q.value=Q;g.gain.value=v;src.forEach(o=>o.connect(b));b.connect(g).connect(e)});
+   src.forEach((o,k)=>{o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,n);o.frequency.exponentialRampToValueAtTime(f*.8,n+d);o.detune.value=k*14;o.start(n);o.stop(n+d)});
+   const h=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();h.buffer=noise;b.type='bandpass';b.frequency.value=900;b.Q.value=.8;g.gain.setValueAtTime(.001,n-.07);g.gain.linearRampToValueAtTime(.16,n-.02);g.gain.exponentialRampToValueAtTime(.001,n+.05);h.connect(b).connect(g).connect(sfx);h.start(n-.07);
+   const v=ac.createGain();v.gain.value=.52;e.connect(v).connect(sfx)})},
+ fortune:()=>{[330,415,494,622,494,415].forEach((f,i)=>note(f,i*.38,.7,'sine',.1))}};
 const play=n=>{if(!ac||!SND[n])return;try{sfx?.disconnect();sfx=ac.createGain();sfx.gain.value=2;sfx.connect(out);SND[n]();
- const t=ac.currentTime,g=mus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.6,t,.08);g.setTargetAtTime(1.5,t+3,.5)}catch{}};
+ const t=ac.currentTime,g=mus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(n=='laugh'?.25:.6,t,.08);g.setTargetAtTime(1.5,t+3.3,.5)}catch{}};
 $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);if(out)out.gain.value=muted?0:1};
 
-const act=(a,s,d,say='',by='santa')=>{st.dataset.act='';void st.offsetWidth;st.dataset.act=a;$('santa').dataset.face=s;$('deer').dataset.face=d;$('say').textContent=say;$('say').style.setProperty('--tail',by=='deer'?'66%':'22%')};
+const act=(a,s,d,say='',by='santa')=>{st.classList.remove('laugh');st.dataset.act='';void st.offsetWidth;st.dataset.act=a;$('santa').dataset.face=s;$('deer').dataset.face=d;$('say').textContent=say;$('say').style.setProperty('--tail',by=='deer'?'66%':'22%')};
 const HAND='<svg class="hand" viewBox="0 0 70 40" aria-hidden="true"><path d="M56 4h14v32H56Z" fill="#7a4a2a"/><rect x="46" y="6" width="14" height="28" fill="#96602f"/><path d="M49 8H28Q22 8 20 13H6q-6 0-6 5t6 5h13q0 12 10 12h20Z" fill="#2e1c14"/></svg>';
 function start(){
  act('hello','happy','happy');
@@ -300,8 +317,8 @@ function fortune(){
  act('fortune','wide','wide','I see… I see…');play('fortune');$('say').style.setProperty('--tail','44%');
  P.innerHTML='<h1>The fortune teller is looking into your 2027…</h1>';
  setTimeout(()=>{
-  $('santa').dataset.face=$('deer').dataset.face='happy';$('say').textContent='';
-  P.innerHTML=`<h1 class="big" style="font-size:clamp(33px,9vw,46px)">The fortune teller sees it: work with Noor in 2027 and you will be the No. 1 dealer, with 4 times more profit!</h1><button class="txt" id="again">Play again</button>`;
+  $('santa').dataset.face=$('deer').dataset.face='happy';$('say').textContent='HO HO HO, Mr. Dealer!';$('say').style.setProperty('--tail','18%');st.classList.add('laugh');play('laugh');
+  P.innerHTML=`<h1 class="big" style="font-size:clamp(33px,9vw,46px)">The fortune teller sees it: work with Noor in 2027 and you will get more profit!</h1><button class="txt" id="again">Play again</button>`;
   $('again').onclick=start;
  },2600);
 }
